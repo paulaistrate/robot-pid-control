@@ -1,0 +1,49 @@
+#include <Servo.h>
+
+Servo s1, s2, s3;
+
+// Setăm aceleași limite de siguranță și în Arduino
+const int LIMITA_JOS = 60;
+const int LIMITA_SUS = 120;
+
+void setup() {
+  Serial.begin(115200);
+  Serial.setTimeout(50); // Nu lăsa Arduino să aștepte prea mult datele
+  
+  s1.attach(9);  // Verifică să fie pinii tăi corecți
+  s2.attach(10);
+  s3.attach(11);
+  
+  // Poziția de repaus
+  s1.write(90);
+  s2.write(90);
+  s3.write(90);
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    // Citim tot pachetul odată, până la enter (\n)
+    String data = Serial.readStringUntil('\n'); 
+    
+    // Căutăm virgulele
+    int commaIndex1 = data.indexOf(',');
+    int commaIndex2 = data.indexOf(',', commaIndex1 + 1);
+
+    // Dacă am găsit ambele virgule, formatul este corect
+    if (commaIndex1 > 0 && commaIndex2 > 0) {
+      int m1 = data.substring(0, commaIndex1).toInt();
+      int m2 = data.substring(commaIndex1 + 1, commaIndex2).toInt();
+      int m3 = data.substring(commaIndex2 + 1).toInt();
+
+      // BARIERA DE SIGURANȚĂ HARDWARE
+      if (m1 >= LIMITA_JOS && m1 <= LIMITA_SUS && 
+          m2 >= LIMITA_JOS && m2 <= LIMITA_SUS && 
+          m3 >= LIMITA_JOS && m3 <= LIMITA_SUS) {
+            
+        s1.write(m1);
+        s2.write(m2);
+        s3.write(m3);
+      }
+    }
+  }
+}
